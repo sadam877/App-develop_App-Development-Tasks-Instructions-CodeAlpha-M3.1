@@ -1,0 +1,530 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Events Notifier</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background-color: #fff;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .app-header {
+            background: linear-gradient(to right, #3a57af, #2c4294);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .app-icon {
+            width: 70px;
+            height: 70px;
+            background-color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 15px;
+        }
+        
+        .app-icon i {
+            font-size: 32px;
+            color: #3a57af;
+        }
+        
+        .app-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .app-subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .app-content {
+            padding: 25px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 16px;
+            color: #3a57af;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title i {
+            margin-right: 10px;
+        }
+        
+        .checkbox-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        
+        .checkbox-item {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            margin: 0 8px;
+            background: #f8f9ff;
+            padding: 12px 15px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .checkbox-item:hover {
+            background: #eef1ff;
+            transform: translateY(-2px);
+        }
+        
+        .checkbox-item input {
+            margin-right: 10px;
+            width: 20px;
+            height: 20px;
+            accent-color: #3a57af;
+        }
+        
+        .checkbox-item label {
+            font-size: 16px;
+            color: #444;
+            font-weight: 500;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .btn-save {
+            background-color: #3a57af;
+            color: white;
+            box-shadow: 0 4px 10px rgba(58, 87, 175, 0.3);
+        }
+        
+        .btn-save:hover {
+            background-color: #2c4294;
+            transform: translateY(-2px);
+        }
+        
+        .btn-test {
+            background-color: #36c275;
+            color: white;
+            box-shadow: 0 4px 10px rgba(54, 194, 117, 0.3);
+        }
+        
+        .btn-test:hover {
+            background-color: #2ba362;
+            transform: translateY(-2px);
+        }
+        
+        .events-container {
+            height: 200px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            background-color: #f9faff;
+        }
+        
+        .event-item {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+        }
+        
+        .event-item:last-child {
+            border-bottom: none;
+        }
+        
+        .event-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .seminar .event-icon {
+            background-color: rgba(58, 87, 175, 0.2);
+            color: #3a57af;
+        }
+        
+        .exam .event-icon {
+            background-color: rgba(255, 87, 87, 0.2);
+            color: #ff5757;
+        }
+        
+        .fest .event-icon {
+            background-color: rgba(54, 194, 117, 0.2);
+            color: #36c275;
+        }
+        
+        .notice .event-icon {
+            background-color: rgba(255, 173, 57, 0.2);
+            color: #ffad39;
+        }
+        
+        .event-content {
+            flex: 1;
+        }
+        
+        .event-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #333;
+        }
+        
+        .event-details {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: white;
+            border-left: 4px solid #3a57af;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            max-width: 350px;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #eef1ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+            color: #3a57af;
+        }
+        
+        .notification-content {
+            flex: 1;
+        }
+        
+        .notification-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #333;
+        }
+        
+        .notification-message {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .notification-close {
+            background: none;
+            border: none;
+            color: #999;
+            cursor: pointer;
+            font-size: 16px;
+            margin-left: 10px;
+        }
+        
+        @media (max-width: 500px) {
+            .checkbox-row {
+                flex-direction: column;
+            }
+            
+            .checkbox-item {
+                margin: 5px 0;
+            }
+            
+            .app-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="app-header">
+            <div class="app-icon">
+                <i class="fas fa-bell"></i>
+            </div>
+            <div class="app-title">Campus Events Notifier</div>
+            <div class="app-subtitle">Stay updated with all campus activities</div>
+        </div>
+        
+        <div class="app-content">
+            <div class="section-title">
+                <i class="fas fa-sliders-h"></i> Notification Preferences
+            </div>
+            
+            <div class="subtitle">Select event types to receive notifications:</div>
+            
+            <div class="checkbox-row">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="cbSeminars" checked>
+                    <label for="cbSeminars">Seminars</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="cbExams" checked>
+                    <label for="cbExams">Exams</label>
+                </div>
+            </div>
+            
+            <div class="checkbox-row">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="cbFests" checked>
+                    <label for="cbFests">Fests</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="cbNotices" checked>
+                    <label for="cbNotices">Notices</label>
+                </div>
+            </div>
+            
+            <button class="btn-save" id="btnSavePreferences">
+                <i class="fas fa-save" style="margin-right: 8px;"></i> Save Preferences
+            </button>
+            
+            <div class="section-title">
+                <i class="fas fa-calendar-alt"></i> Upcoming Events
+            </div>
+            
+            <div class="events-container" id="eventsContainer">
+                <!-- Event items will be added here dynamically -->
+            </div>
+            
+            <button class="btn-test" id="btnTestNotification">
+                <i class="fas fa-bell" style="margin-right: 8px;"></i> Test Notification
+            </button>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">
+        <div class="notification-icon">
+            <i class="fas fa-bell"></i>
+        </div>
+        <div class="notification-content">
+            <div class="notification-title" id="notifTitle">Notification</div>
+            <div class="notification-message" id="notifMessage">This is a test notification</div>
+        </div>
+        <button class="notification-close" id="notifClose">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <script>
+        // Sample event data
+        const events = [
+            {
+                type: 'seminar',
+                title: 'AI Technology Workshop',
+                date: 'May 15, 2023 • 10:00 AM',
+                location: 'Tech Building Room 302'
+            },
+            {
+                type: 'exam',
+                title: 'Final Exams Schedule',
+                date: 'May 20-25, 2023',
+                location: 'Various Locations'
+            },
+            {
+                type: 'fest',
+                title: 'Annual Cultural Festival',
+                date: 'May 18, 2023 • 2:00 PM',
+                location: 'Main Campus Ground'
+            },
+            {
+                type: 'notice',
+                title: 'Library Closing Early',
+                date: 'May 12, 2023 • 4:00 PM',
+                location: 'Central Library'
+            },
+            {
+                type: 'seminar',
+                title: 'Career Guidance Session',
+                date: 'May 22, 2023 • 11:00 AM',
+                location: 'Auditorium A'
+            }
+        ];
+        
+        // Notification examples
+        const notifications = {
+            seminar: {
+                title: "New Seminar Alert",
+                message: "AI Technology Workshop starts in 30 minutes"
+            },
+            exam: {
+                title: "Exam Reminder",
+                message: "Computer Science Finals start tomorrow at 9 AM"
+            },
+            fest: {
+                title: "Festival Update",
+                message: "Annual Cultural Festival begins today at 2 PM"
+            },
+            notice: {
+                title: "Important Notice",
+                message: "Library will close early today at 4 PM for maintenance"
+            }
+        };
+        
+        // Function to render events
+        function renderEvents() {
+            const eventsContainer = document.getElementById('eventsContainer');
+            eventsContainer.innerHTML = '';
+            
+            events.forEach(event => {
+                const eventElement = document.createElement('div');
+                eventElement.className = `event-item ${event.type}`;
+                
+                // Determine icon based on event type
+                let icon = '';
+                switch(event.type) {
+                    case 'seminar':
+                        icon = '<i class="fas fa-chalkboard-teacher"></i>';
+                        break;
+                    case 'exam':
+                        icon = '<i class="fas fa-file-alt"></i>';
+                        break;
+                    case 'fest':
+                        icon = '<i class="fas fa-music"></i>';
+                        break;
+                    case 'notice':
+                        icon = '<i class="fas fa-bullhorn"></i>';
+                        break;
+                }
+                
+                eventElement.innerHTML = `
+                    <div class="event-icon">${icon}</div>
+                    <div class="event-content">
+                        <div class="event-title">${event.title}</div>
+                        <div class="event-details">${event.date} • ${event.location}</div>
+                    </div>
+                `;
+                
+                eventsContainer.appendChild(eventElement);
+            });
+        }
+        
+        // Function to show notification
+        function showNotification(type) {
+            const notification = document.getElementById('notification');
+            const notifTitle = document.getElementById('notifTitle');
+            const notifMessage = document.getElementById('notifMessage');
+            
+            notifTitle.textContent = notifications[type].title;
+            notifMessage.textContent = notifications[type].message;
+            
+            notification.classList.add('show');
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 5000);
+        }
+        
+        // Event listeners
+        document.getElementById('btnSavePreferences').addEventListener('click', () => {
+            // Get checkbox values
+            const seminarsChecked = document.getElementById('cbSeminars').checked;
+            const examsChecked = document.getElementById('cbExams').checked;
+            const festsChecked = document.getElementById('cbFests').checked;
+            const noticesChecked = document.getElementById('cbNotices').checked;
+            
+            // Save to localStorage
+            localStorage.setItem('seminarNotifications', seminarsChecked);
+            localStorage.setItem('examNotifications', examsChecked);
+            localStorage.setItem('festNotifications', festsChecked);
+            localStorage.setItem('noticeNotifications', noticesChecked);
+            
+            // Show notification
+            showNotification('notice');
+        });
+        
+        document.getElementById('btnTestNotification').addEventListener('click', () => {
+            // Show a random notification type for testing
+            const types = ['seminar', 'exam', 'fest', 'notice'];
+            const randomType = types[Math.floor(Math.random() * types.length)];
+            showNotification(randomType);
+        });
+        
+        document.getElementById('notifClose').addEventListener('click', () => {
+            document.getElementById('notification').classList.remove('show');
+        });
+        
+        // Load saved preferences on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            // Load checkbox states from localStorage
+            if (localStorage.getItem('seminarNotifications') !== null) {
+                document.getElementById('cbSeminars').checked = localStorage.getItem('seminarNotifications') === 'true';
+            }
+            if (localStorage.getItem('examNotifications') !== null) {
+                document.getElementById('cbExams').checked = localStorage.getItem('examNotifications') === 'true';
+            }
+            if (localStorage.getItem('festNotifications') !== null) {
+                document.getElementById('cbFests').checked = localStorage.getItem('festNotifications') === 'true';
+            }
+            if (localStorage.getItem('noticeNotifications') !== null) {
+                document.getElementById('cbNotices').checked = localStorage.getItem('noticeNotifications') === 'true';
+            }
+            
+            renderEvents();
+            
+            // Show welcome notification
+            setTimeout(() => {
+                showNotification('notice');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
